@@ -158,13 +158,8 @@ final class Stream implements StreamContract, StreamInterface, Stringable
         throw new RuntimeException('Could not get contents of stream.');
     }
 
-    /**
-     * @param null|mixed $key
-     *
-     * @return array<string>|mixed
-     */
     #[Override]
-    public function getMetadata($key = null): mixed
+    public function getMetadata(?string $key = null): mixed
     {
         // @codeCoverageIgnoreStart
         if (! is_resource($this->stream)) {
@@ -174,7 +169,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
 
         $this->meta = stream_get_meta_data($this->stream);
 
-        if (! is_string($key)) {
+        if (null === $key) {
             return $this->meta;
         }
 
@@ -191,7 +186,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
         if (is_resource($this->stream) && null === $this->size) {
             $stats = fstat($this->stream);
 
-            if (is_array($stats) && isset($stats['size'])) {
+            if (is_array($stats)) {
                 $this->size = $this->isPipe() ? null : $stats['size'];
             }
         }
@@ -208,7 +203,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
                 $stats = fstat($this->stream);
 
                 if (is_array($stats)) {
-                    $this->isPipe = ($stats['mode'] & octdec('0010000')) !== 0;
+                    $this->isPipe = ($stats['mode'] & 0o010000) !== 0;
                 }
             }
         }
@@ -275,12 +270,12 @@ final class Stream implements StreamContract, StreamInterface, Stringable
     }
 
     #[Override]
-    public function read($length): string
+    public function read(int $length): string
     {
         $data = false;
 
         if (is_resource($this->stream) && $this->isReadable() && $length >= 0) {
-            $data = fread($this->stream, $length);
+            $data = 0 === $length ? '' : fread($this->stream, $length);
         }
 
         if (is_string($data)) {
@@ -299,7 +294,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
     }
 
     #[Override]
-    public function seek($offset, $whence = SEEK_SET): void
+    public function seek(int $offset, int $whence = SEEK_SET): void
     {
         if (! is_resource($this->stream) || ! $this->isSeekable() || -1 === fseek($this->stream, $offset, $whence)) {
             throw new RuntimeException('Could not seek in stream.');
@@ -325,7 +320,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
     }
 
     #[Override]
-    public function write($string): int
+    public function write(string $string): int
     {
         $written = false;
 
@@ -351,7 +346,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
      *
      * @throws InvalidArgumentException If argument is not a valid PHP resource.
      */
-    private function attach($stream): void
+    private function attach(mixed $stream): void
     {
         // @codeCoverageIgnoreStart
         if (! is_resource($stream)) {

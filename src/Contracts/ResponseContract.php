@@ -16,5 +16,5 @@ interface ResponseContract extends ResponseInterface
     public function getStatusCode(): int;
 
     #[Override]
-    public function withStatus($code, $reasonPhrase = ''): ResponseInterface;
+    public function withStatus(int $code, string $reasonPhrase = ''): ResponseInterface;
 }

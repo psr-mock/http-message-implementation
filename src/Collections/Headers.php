@@ -18,16 +18,13 @@ final class Headers
 
     public function add(string $name, string $value): void
     {
-        $normalized = $this->normalizeHeaderName($name);
-        $this->headers[$normalized] ??= [];
-        $this->headers[$normalized][] = new Header($name, $value);
+        $this->addHeader(new Header($name, $value));
     }
 
     public function addHeader(Header $header): void
     {
         $normalized = $this->normalizeHeaderName($header->getName());
-        $this->headers[$normalized] ??= [];
-        $this->headers[$normalized][] = $header;
+        $this->headers[$normalized] = [...$this->getHeader($normalized), $header];
     }
 
     /**
@@ -38,7 +35,7 @@ final class Headers
         $response = [];
 
         foreach (array_keys($this->headers) as $header) {
-            $normalized = $this->normalizeHeaderName($header);
+            $normalized = $this->normalizeHeaderName((string) $header);
             $results = $this->headers[$normalized];
 
             foreach ($results as $result) {

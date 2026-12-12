@@ -20,11 +20,11 @@ interface RequestContract extends RequestInterface
     public function getUri(): UriInterface;
 
     #[Override]
-    public function withMethod($method): static;
+    public function withMethod(string $method): static;
 
     #[Override]
-    public function withRequestTarget(mixed $requestTarget): static;
+    public function withRequestTarget(string $requestTarget): static;
 
     #[Override]
-    public function withUri(UriInterface $uri, $preserveHost = false): static;
+    public function withUri(UriInterface $uri, bool $preserveHost = false): static;
 }

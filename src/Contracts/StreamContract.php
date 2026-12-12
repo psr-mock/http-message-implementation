@@ -24,7 +24,7 @@ interface StreamContract extends StreamInterface
     public function getContents(): string;
 
     #[Override]
-    public function getMetadata($key = null): mixed;
+    public function getMetadata(?string $key = null): mixed;
 
     #[Override]
     public function getSize(): ?int;
@@ -39,17 +39,17 @@ interface StreamContract extends StreamInterface
     public function isWritable(): bool;
 
     #[Override]
-    public function read($length): string;
+    public function read(int $length): string;
 
     #[Override]
     public function rewind(): void;
 
     #[Override]
-    public function seek($offset, $whence = SEEK_SET): void;
+    public function seek(int $offset, int $whence = SEEK_SET): void;
 
     #[Override]
     public function tell(): int;
 
     #[Override]
-    public function write($string): int;
+    public function write(string $string): int;
 }

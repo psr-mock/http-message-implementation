@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace PsrMock\Psr7;
 
-use InvalidArgumentException;
 use Override;
 use Psr\Http\Message\{MessageInterface, StreamInterface};
 use PsrMock\Psr7\Collections\Headers;
@@ -34,13 +33,13 @@ abstract class Message implements MessageContract, MessageInterface
     }
 
     #[Override]
-    final public function getHeader($name): array
+    final public function getHeader(string $name): array
     {
         return $this->headers()->get($name);
     }
 
     #[Override]
-    final public function getHeaderLine($name): string
+    final public function getHeaderLine(string $name): string
     {
         return $this->headers()->getString($name);
     }
@@ -58,13 +57,13 @@ abstract class Message implements MessageContract, MessageInterface
     }
 
     #[Override]
-    final public function hasHeader($name): bool
+    final public function hasHeader(string $name): bool
     {
         return $this->headers()->has($name);
     }
 
     #[Override]
-    final public function withAddedHeader($name, $value): static
+    final public function withAddedHeader(string $name, mixed $value): static
     {
         $clone = clone $this;
 
@@ -96,7 +95,7 @@ abstract class Message implements MessageContract, MessageInterface
     }
 
     #[Override]
-    final public function withHeader($name, $value): static
+    final public function withHeader(string $name, mixed $value): static
     {
         $clone = clone $this->withoutHeader($name);
 
@@ -117,7 +116,9 @@ abstract class Message implements MessageContract, MessageInterface
 
             if (is_array($value)) {
                 foreach ($value as $v) {
-                    $clone->headers()->add($name, $v);
+                    if (is_string($v)) {
+                        $clone->headers()->add($name, $v);
+                    }
                 }
             } elseif (is_string($value)) {
                 $clone->headers()->add($name, $value);
@@ -128,7 +129,7 @@ abstract class Message implements MessageContract, MessageInterface
     }
 
     #[Override]
-    final public function withoutHeader($name): static
+    final public function withoutHeader(string $name): static
     {
         $clone = clone $this;
         $clone->headers()->remove($name);
@@ -137,12 +138,8 @@ abstract class Message implements MessageContract, MessageInterface
     }
 
     #[Override]
-    final public function withProtocolVersion($version): static
+    final public function withProtocolVersion(string $version): static
     {
-        if (! is_string($version)) {
-            throw new InvalidArgumentException('Protocol version must be a string');
-        }
-
         $clone = clone $this;
         $clone->protocolVersion = $version;
 

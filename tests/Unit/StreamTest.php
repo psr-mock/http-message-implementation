@@ -122,6 +122,11 @@ test('read() throws an exception', function (): void {
     $stream->read(-1000);
 })->throws(RuntimeException::class);
 
+test('read() returns an empty string when the length is zero', function (): void {
+    $stream = new Stream('testing');
+    expect($stream->read(0))->toBe('');
+});
+
 test('write() throws an exception', function (): void {
     $stream = new Stream(fopen('php://temp', 'rb'));
     $stream->write(uniqid());

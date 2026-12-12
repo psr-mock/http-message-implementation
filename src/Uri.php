@@ -12,8 +12,6 @@ use PsrMock\Psr7\Contracts\UriContract;
 use Stringable;
 
 use function in_array;
-use function is_int;
-use function is_string;
 
 /**
  * @psalm-api
@@ -146,12 +144,8 @@ final class Uri implements Stringable, UriContract, UriInterface
     }
 
     #[Override]
-    public function withFragment($fragment): self
+    public function withFragment(string $fragment): self
     {
-        if (! is_string($fragment)) {
-            throw new InvalidArgumentException('Fragment must be a string');
-        }
-
         $clone = clone $this;
         $clone->fragment = $fragment;
 
@@ -159,12 +153,8 @@ final class Uri implements Stringable, UriContract, UriInterface
     }
 
     #[Override]
-    public function withHost($host): self
+    public function withHost(string $host): self
     {
-        if (! is_string($host)) {
-            throw new InvalidArgumentException('Host must be a string');
-        }
-
         $clone = clone $this;
         $clone->host = $host;
 
@@ -172,12 +162,8 @@ final class Uri implements Stringable, UriContract, UriInterface
     }
 
     #[Override]
-    public function withPath($path): self
+    public function withPath(string $path): self
     {
-        if (! is_string($path)) {
-            throw new InvalidArgumentException('Path must be a string');
-        }
-
         $clone = clone $this;
         $clone->path = $path;
 
@@ -185,13 +171,9 @@ final class Uri implements Stringable, UriContract, UriInterface
     }
 
     #[Override]
-    public function withPort($port): self
+    public function withPort(?int $port): self
     {
-        if (! is_int($port)) {
-            throw new InvalidArgumentException('Port must be an integer');
-        }
-
-        if ($port < 1 || $port > 65535) {
+        if (null !== $port && ($port < 1 || $port > 65535)) {
             throw new InvalidArgumentException('Port must be between 1 and 65535');
         }
 
@@ -202,12 +184,8 @@ final class Uri implements Stringable, UriContract, UriInterface
     }
 
     #[Override]
-    public function withQuery($query): self
+    public function withQuery(string $query): self
     {
-        if (! is_string($query)) {
-            throw new InvalidArgumentException('Query must be a string');
-        }
-
         $clone = clone $this;
         $clone->query = $query;
 
@@ -215,12 +193,8 @@ final class Uri implements Stringable, UriContract, UriInterface
     }
 
     #[Override]
-    public function withScheme($scheme): self
+    public function withScheme(string $scheme): self
     {
-        if (! is_string($scheme)) {
-            throw new InvalidArgumentException('Scheme must be a string');
-        }
-
         $clone = clone $this;
         $clone->scheme = $scheme;
 
@@ -228,16 +202,8 @@ final class Uri implements Stringable, UriContract, UriInterface
     }
 
     #[Override]
-    public function withUserInfo($user, $password = null): self
+    public function withUserInfo(string $user, ?string $password = null): self
     {
-        if (! is_string($user)) {
-            throw new InvalidArgumentException('User must be a string');
-        }
-
-        if (null !== $password && ! is_string($password)) {
-            throw new InvalidArgumentException('Password must be a string');
-        }
-
         $clone = clone $this;
         $clone->user = $user;
         $clone->pass = $password ?? '';

@@ -36,23 +36,23 @@ interface UriContract extends UriInterface
     public function getUserInfo(): string;
 
     #[Override]
-    public function withFragment($fragment): UriInterface;
+    public function withFragment(string $fragment): UriInterface;
 
     #[Override]
-    public function withHost($host): UriInterface;
+    public function withHost(string $host): UriInterface;
 
     #[Override]
-    public function withPath($path): UriInterface;
+    public function withPath(string $path): UriInterface;
 
     #[Override]
-    public function withPort($port): UriInterface;
+    public function withPort(?int $port): UriInterface;
 
     #[Override]
-    public function withQuery($query): UriInterface;
+    public function withQuery(string $query): UriInterface;
 
     #[Override]
-    public function withScheme($scheme): UriInterface;
+    public function withScheme(string $scheme): UriInterface;
 
     #[Override]
-    public function withUserInfo($user, $password = null): UriInterface;
+    public function withUserInfo(string $user, ?string $password = null): UriInterface;
 }

@@ -26,7 +26,7 @@ it('can set the scheme', function (): void {
 it('throws an exception when the scheme is not a string', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
     $newUri = $uri->withScheme(123);
-})->throws(InvalidArgumentException::class);
+})->throws(TypeError::class);
 
 it('can set the user info', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
@@ -37,7 +37,7 @@ it('can set the user info', function (): void {
 it('throws an exception when the user password is not a string', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
     $newUri = $uri->withUserInfo('user', 123);
-})->throws(InvalidArgumentException::class);
+})->throws(TypeError::class);
 
 it('can set the user info with a password', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
@@ -55,12 +55,12 @@ it('throws an exception when the user info is null', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
     $newUri = $uri->withUserInfo(null);
     expect($newUri->getUserInfo())->toBe('');
-})->throws(InvalidArgumentException::class);
+})->throws(TypeError::class);
 
 it('throws an exception when the user info is not a string', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
     $newUri = $uri->withUserInfo(123);
-})->throws(InvalidArgumentException::class);
+})->throws(TypeError::class);
 
 it('can set the host', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
@@ -71,7 +71,7 @@ it('can set the host', function (): void {
 it('throws an exception when the host is not a string', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
     $newUri = $uri->withHost(123);
-})->throws(InvalidArgumentException::class);
+})->throws(TypeError::class);
 
 it('can set the port', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
@@ -79,10 +79,16 @@ it('can set the port', function (): void {
     expect($newUri->getPort())->toBe(8080);
 });
 
+it('can remove the port', function (): void {
+    $uri = new Uri('https://example.com:8080/path?foo=bar');
+    $newUri = $uri->withPort(null);
+    expect($newUri->getPort())->toBeNull();
+});
+
 it('throws an exception when the port is not an integer', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
     $newUri = $uri->withPort('8080');
-})->throws(InvalidArgumentException::class);
+})->throws(TypeError::class);
 
 it('throws an exception when the port is not a valid port', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
@@ -98,7 +104,7 @@ it('can set the path', function (): void {
 it('throws an exception when the path is not a string', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
     $newUri = $uri->withPath(123);
-})->throws(InvalidArgumentException::class);
+})->throws(TypeError::class);
 
 it('can set the query', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
@@ -109,7 +115,7 @@ it('can set the query', function (): void {
 it('throws an exception when the query is not a string', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
     $newUri = $uri->withQuery(123);
-})->throws(InvalidArgumentException::class);
+})->throws(TypeError::class);
 
 it('can set the fragment', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
@@ -120,7 +126,7 @@ it('can set the fragment', function (): void {
 it('throws an exception when the fragment is not a string', function (): void {
     $uri = new Uri('https://example.com/path?foo=bar');
     $newUri = $uri->withFragment(123);
-})->throws(InvalidArgumentException::class);
+})->throws(TypeError::class);
 
 it('returns authority with user info', function (): void {
     $uri = new Uri('https://user:password@testing.com:8080/path?foo=bar');

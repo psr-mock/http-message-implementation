@@ -14,10 +14,10 @@ interface MessageContract extends MessageInterface
     public function getBody(): StreamInterface;
 
     #[Override]
-    public function getHeader($name): array;
+    public function getHeader(string $name): array;
 
     #[Override]
-    public function getHeaderLine($name): string;
+    public function getHeaderLine(string $name): string;
 
     #[Override]
     public function getHeaders(): array;
@@ -26,24 +26,22 @@ interface MessageContract extends MessageInterface
     public function getProtocolVersion(): string;
 
     #[Override]
-    public function hasHeader($name): bool;
+    public function hasHeader(string $name): bool;
 
     /**
-     * @param string          $name
      * @param string|string[] $value
      */
     #[Override]
-    public function withAddedHeader($name, $value): static;
+    public function withAddedHeader(string $name, mixed $value): static;
 
     #[Override]
     public function withBody(StreamInterface $body): static;
 
     /**
-     * @param string          $name
      * @param string|string[] $value
      */
     #[Override]
-    public function withHeader($name, $value): static;
+    public function withHeader(string $name, mixed $value): static;
 
     /**
      * @param string[][] $headers
@@ -51,8 +49,8 @@ interface MessageContract extends MessageInterface
     public function withHeaders(array $headers): static;
 
     #[Override]
-    public function withoutHeader($name): static;
+    public function withoutHeader(string $name): static;
 
     #[Override]
-    public function withProtocolVersion($version): static;
+    public function withProtocolVersion(string $version): static;
 }

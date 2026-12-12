@@ -23,7 +23,7 @@ it('should allow setting the protocol version', function (): void {
 it('should not allow setting the protocol version using an invalid value', function (): void {
     $message = new Request();
     $message = $message->withProtocolVersion([8675309]);
-})->throws(InvalidArgumentException::class);
+})->throws(TypeError::class);
 
 it('should have no headers by default', function (): void {
     $message = new Request();

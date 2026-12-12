@@ -30,7 +30,7 @@ it('should allow setting the status code', function (): void {
 it('should throw an error when an invalid status code is assigned', function (): void {
     $response = new Response();
     $response = $response->withStatus('testing');
-})->throws(InvalidArgumentException::class, 'Status code must be an integer');
+})->throws(TypeError::class);
 
 it('should have an empty reason phrase by default', function (): void {
     $response = new Response();
@@ -50,7 +50,7 @@ it('should allow setting the reason phrase', function (): void {
 it('should throw an error when an invalid reason phrase is assigned', function (): void {
     $response = new Response();
     $response = $response->withStatus(200, ['testing']);
-})->throws(InvalidArgumentException::class, 'Reason phrase must be a string');
+})->throws(TypeError::class);
 
 it('should have no headers by default', function (): void {
     $response = new Response();

@@ -103,4 +103,4 @@ it('sets a request target', function (): void {
 it('throws an exception when an invalid request target is provided', function (): void {
     $request = new Request('GET');
     $request->withRequestTarget(8675309);
-})->throws(InvalidArgumentException::class);
+})->throws(TypeError::class);
