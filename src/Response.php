@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace PsrMock\Psr7;
 
 use InvalidArgumentException;
+use Override;
 use Psr\Http\Message\{ResponseInterface, StreamInterface};
 use PsrMock\Psr7\Collections\Headers;
+
 use PsrMock\Psr7\Contracts\ResponseContract;
 
 use function is_int;
@@ -27,16 +29,19 @@ final class Response extends Message implements ResponseContract, ResponseInterf
         parent::__construct($this->protocolVersion, $this->headers, $this->stream);
     }
 
+    #[Override]
     public function getReasonPhrase(): string
     {
         return $this->reasonPhrase;
     }
 
+    #[Override]
     public function getStatusCode(): int
     {
         return $this->statusCode;
     }
 
+    #[Override]
     public function withStatus($code, $reasonPhrase = ''): ResponseInterface
     {
         if (! is_int($code)) {
@@ -47,8 +52,8 @@ final class Response extends Message implements ResponseContract, ResponseInterf
             throw new InvalidArgumentException('Reason phrase must be a string');
         }
 
-        $clone               = clone $this;
-        $clone->statusCode   = $code;
+        $clone = clone $this;
+        $clone->statusCode = $code;
         $clone->reasonPhrase = $reasonPhrase;
 
         return $clone;

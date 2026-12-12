@@ -7,9 +7,11 @@ namespace PsrMock\Psr7;
 use const SEEK_SET;
 
 use InvalidArgumentException;
+use Override;
 use Psr\Http\Message\StreamInterface;
 use PsrMock\Psr7\Contracts\StreamContract;
 use RuntimeException;
+
 use Stringable;
 
 use function array_key_exists;
@@ -38,11 +40,15 @@ final class Stream implements StreamContract, StreamInterface, Stringable
     /**
      * @var null|array<mixed>
      */
-    private ?array $meta      = null;
-    private ?bool  $readable  = null;
-    private ?bool  $seekable  = null;
-    private ?int   $size      = null;
-    private ?bool  $writable  = null;
+    private ?array $meta = null;
+
+    private ?bool $readable = null;
+
+    private ?bool $seekable = null;
+
+    private ?int $size = null;
+
+    private ?bool $writable = null;
 
     /**
      * @param null|resource|string $stream A PHP resource handle.
@@ -72,6 +78,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
         }
     }
 
+    #[Override]
     public function __toString(): string
     {
         // @codeCoverageIgnoreStart
@@ -88,32 +95,9 @@ final class Stream implements StreamContract, StreamInterface, Stringable
     }
 
     /**
-     * Attach new resource to this object.
-     *
-     * @internal This method is not part of the PSR-7 standard.
-     *
-     * @param resource $stream A PHP resource handle.
-     *
-     * @throws InvalidArgumentException If argument is not a valid PHP resource.
-     */
-    private function attach($stream): void
-    {
-        // @codeCoverageIgnoreStart
-        if (! is_resource($stream)) {
-            throw new InvalidArgumentException(__METHOD__ . ' argument must be a valid PHP resource');
-        }
-
-        if (is_resource($this->stream)) {
-            $this->detach();
-        }
-        // @codeCoverageIgnoreEnd
-
-        $this->stream = $stream;
-    }
-
-    /**
      * @codeCoverageIgnore
      */
+    #[Override]
     public function close(): void
     {
         if (! is_resource($this->stream)) {
@@ -132,17 +116,18 @@ final class Stream implements StreamContract, StreamInterface, Stringable
     /**
      * @codeCoverageIgnore
      */
+    #[Override]
     public function detach(): mixed
     {
         $oldResource = $this->stream;
 
-        $this->stream   = null;
-        $this->meta     = null;
+        $this->stream = null;
+        $this->meta = null;
         $this->readable = null;
         $this->writable = null;
         $this->seekable = null;
-        $this->size     = null;
-        $this->isPipe   = null;
+        $this->size = null;
+        $this->isPipe = null;
 
         if (! is_resource($oldResource)) {
             return null;
@@ -151,11 +136,13 @@ final class Stream implements StreamContract, StreamInterface, Stringable
         return $oldResource;
     }
 
+    #[Override]
     public function eof(): bool
     {
         return ! is_resource($this->stream) || feof($this->stream);
     }
 
+    #[Override]
     public function getContents(): string
     {
         $contents = false;
@@ -176,6 +163,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
      *
      * @return array<string>|mixed
      */
+    #[Override]
     public function getMetadata($key = null): mixed
     {
         // @codeCoverageIgnoreStart
@@ -197,6 +185,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
         return null;
     }
 
+    #[Override]
     public function getSize(): ?int
     {
         if (is_resource($this->stream) && null === $this->size) {
@@ -227,6 +216,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
         return $this->isPipe;
     }
 
+    #[Override]
     public function isReadable(): bool
     {
         // @codeCoverageIgnoreStart
@@ -248,6 +238,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
         return $this->readable;
     }
 
+    #[Override]
     public function isSeekable(): bool
     {
         if (null === $this->seekable) {
@@ -261,6 +252,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
         return $this->seekable;
     }
 
+    #[Override]
     public function isWritable(): bool
     {
         if (null === $this->writable) {
@@ -282,6 +274,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
         // @codeCoverageIgnoreEnd
     }
 
+    #[Override]
     public function read($length): string
     {
         $data = false;
@@ -297,6 +290,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
         throw new RuntimeException('Could not read from stream.');
     }
 
+    #[Override]
     public function rewind(): void
     {
         if (! is_resource($this->stream) || ! $this->isSeekable() || ! rewind($this->stream)) {
@@ -304,6 +298,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
         }
     }
 
+    #[Override]
     public function seek($offset, $whence = SEEK_SET): void
     {
         if (! is_resource($this->stream) || ! $this->isSeekable() || -1 === fseek($this->stream, $offset, $whence)) {
@@ -311,6 +306,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
         }
     }
 
+    #[Override]
     public function tell(): int
     {
         $position = false;
@@ -328,6 +324,7 @@ final class Stream implements StreamContract, StreamInterface, Stringable
         return $position;
     }
 
+    #[Override]
     public function write($string): int
     {
         $written = false;
@@ -343,5 +340,29 @@ final class Stream implements StreamContract, StreamInterface, Stringable
         }
 
         throw new RuntimeException('Could not write to stream.');
+    }
+
+    /**
+     * Attach new resource to this object.
+     *
+     * @internal This method is not part of the PSR-7 standard.
+     *
+     * @param resource $stream A PHP resource handle.
+     *
+     * @throws InvalidArgumentException If argument is not a valid PHP resource.
+     */
+    private function attach($stream): void
+    {
+        // @codeCoverageIgnoreStart
+        if (! is_resource($stream)) {
+            throw new InvalidArgumentException(__METHOD__ . ' argument must be a valid PHP resource');
+        }
+
+        if (is_resource($this->stream)) {
+            $this->detach();
+        }
+        // @codeCoverageIgnoreEnd
+
+        $this->stream = $stream;
     }
 }

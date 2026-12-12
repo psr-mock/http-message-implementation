@@ -1,8 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 use PsrMock\Psr7\Entities\Header;
 
-it('should store the header name and value', function () {
+it('should store the header name and value', function (): void {
     $name = 'Content-Type';
     $value = 'application/json';
     $header = new Header($name, $value);
@@ -11,7 +13,7 @@ it('should store the header name and value', function () {
     expect($header->getValue())->toBe($value);
 });
 
-it('should allow updating the header value', function () {
+it('should allow updating the header value', function (): void {
     $name = 'Content-Type';
     $value = 'application/json';
     $header = new Header($name, $value);
@@ -22,10 +24,10 @@ it('should allow updating the header value', function () {
     expect($header->getValue())->toBe($newValue);
 });
 
-it('should implement the Stringable interface', function () {
+it('should implement the Stringable interface', function (): void {
     $name = 'Content-Type';
     $value = 'application/json';
     $header = new Header($name, $value);
 
-    expect(strval($header))->toBe("$name: $value");
+    expect((string) $header)->toBe("{$name}: {$value}");
 });

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PsrMock\Psr7\Entities;
 
+use Override;
 use Stringable;
 
 /**
@@ -11,10 +12,11 @@ use Stringable;
  */
 final class Header implements Stringable
 {
-    public function __construct(private string $name, private string $value)
+    public function __construct(private readonly string $name, private string $value)
     {
     }
 
+    #[Override]
     public function __toString(): string
     {
         return $this->name . ': ' . $this->value;

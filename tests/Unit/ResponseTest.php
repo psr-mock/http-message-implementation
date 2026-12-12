@@ -1,23 +1,25 @@
 <?php
 
-use PsrMock\Psr7\Response;
-use Psr\Http\Message\ResponseInterface;
+declare(strict_types=1);
 
-it('should implement the ResponseInterface', function () {
+use Psr\Http\Message\ResponseInterface;
+use PsrMock\Psr7\Response;
+
+it('should implement the ResponseInterface', function (): void {
     $response = new Response();
 
     expect($response)
         ->toBeInstanceOf(ResponseInterface::class);
 });
 
-it('should have a status code of 200 by default', function () {
+it('should have a status code of 200 by default', function (): void {
     $response = new Response();
 
     expect($response->getStatusCode())
         ->toBe(200);
 });
 
-it('should allow setting the status code', function () {
+it('should allow setting the status code', function (): void {
     $response = new Response();
     $response = $response->withStatus(404);
 
@@ -25,19 +27,19 @@ it('should allow setting the status code', function () {
         ->toBe(404);
 });
 
-it('should throw an error when an invalid status code is assigned', function () {
+it('should throw an error when an invalid status code is assigned', function (): void {
     $response = new Response();
     $response = $response->withStatus('testing');
-})->throws(\InvalidArgumentException::class, 'Status code must be an integer');
+})->throws(InvalidArgumentException::class, 'Status code must be an integer');
 
-it('should have an empty reason phrase by default', function () {
+it('should have an empty reason phrase by default', function (): void {
     $response = new Response();
 
     expect($response->getReasonPhrase())
         ->toBe('');
 });
 
-it('should allow setting the reason phrase', function () {
+it('should allow setting the reason phrase', function (): void {
     $response = new Response();
     $response = $response->withStatus(404, 'Not Found');
 
@@ -45,19 +47,19 @@ it('should allow setting the reason phrase', function () {
         ->toBe('Not Found');
 });
 
-it('should throw an error when an invalid reason phrase is assigned', function () {
+it('should throw an error when an invalid reason phrase is assigned', function (): void {
     $response = new Response();
     $response = $response->withStatus(200, ['testing']);
-})->throws(\InvalidArgumentException::class, 'Reason phrase must be a string');
+})->throws(InvalidArgumentException::class, 'Reason phrase must be a string');
 
-it('should have no headers by default', function () {
+it('should have no headers by default', function (): void {
     $response = new Response();
 
     expect($response->getHeaders())
         ->toBe([]);
 });
 
-it('should allow setting headers', function () {
+it('should allow setting headers', function (): void {
     $response = new Response();
     $response = $response->withHeader('Content-Type', 'text/plain');
 
@@ -65,7 +67,7 @@ it('should allow setting headers', function () {
         ->toBe(['Content-Type' => ['text/plain']]);
 });
 
-it('should allow adding headers', function () {
+it('should allow adding headers', function (): void {
     $response = new Response();
     $response = $response->withAddedHeader('Content-Type', 'text/plain');
     $response = $response->withAddedHeader('Content-Type', 'charset=utf-8');
@@ -74,7 +76,7 @@ it('should allow adding headers', function () {
         ->toBe(['Content-Type' => ['text/plain', 'charset=utf-8']]);
 });
 
-it('should allow removing headers', function () {
+it('should allow removing headers', function (): void {
     $response = new Response();
     $response = $response->withHeader('Content-Type', 'text/plain');
     $response = $response->withoutHeader('Content-Type');
@@ -83,14 +85,14 @@ it('should allow removing headers', function () {
         ->toBe([]);
 });
 
-it('should have no body by default', function () {
+it('should have no body by default', function (): void {
     $response = new Response();
 
     expect((string) $response->getBody())
         ->toBe('');
 });
 
-it('should allow setting the body', function () {
+it('should allow setting the body', function (): void {
     $response = new Response();
     $response->getBody()->write('Hello, World!');
 

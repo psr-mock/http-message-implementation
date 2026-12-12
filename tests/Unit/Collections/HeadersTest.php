@@ -1,13 +1,15 @@
 <?php
 
-use PsrMock\Psr7\Entities\Header;
-use PsrMock\Psr7\Collections\Headers;
+declare(strict_types=1);
 
-beforeEach(function () {
+use PsrMock\Psr7\Collections\Headers;
+use PsrMock\Psr7\Entities\Header;
+
+beforeEach(function (): void {
     $this->headers = new Headers();
 });
 
-it('should allow adding headers', function () {
+it('should allow adding headers', function (): void {
     $name = 'Content-Type';
     $value = 'application/json';
 
@@ -17,7 +19,7 @@ it('should allow adding headers', function () {
         ->toBe([$value]);
 });
 
-it('should allow adding headers by entity', function () {
+it('should allow adding headers by entity', function (): void {
     $name = 'Content-Type';
     $value = 'application/json';
 
@@ -32,7 +34,7 @@ it('should allow adding headers by entity', function () {
         ->getValue()->toBe($value);
 });
 
-it('should allow setting headers', function () {
+it('should allow setting headers', function (): void {
     $name = 'Content-Type';
     $value = 'application/json';
 
@@ -45,7 +47,7 @@ it('should allow setting headers', function () {
         ->toBe([$value . '2']);
 });
 
-it('should allow getting headers', function () {
+it('should allow getting headers', function (): void {
     $name = 'Content-Type';
     $value = 'application/json';
     $header = new Header($name, $value);
@@ -56,7 +58,7 @@ it('should allow getting headers', function () {
         ->toBe([$value]);
 });
 
-it('should allow removing headers', function () {
+it('should allow removing headers', function (): void {
     $name = 'Content-Type';
     $value = 'application/json';
     $header = new Header($name, $value);
@@ -68,7 +70,7 @@ it('should allow removing headers', function () {
         ->toBe([]);
 });
 
-it('should return all headers', function () {
+it('should return all headers', function (): void {
     $headers = [
         new Header('Content-Type', 'application/json'),
         new Header('X-Api-Key', '12345'),
@@ -77,7 +79,7 @@ it('should return all headers', function () {
 
     $expect = [];
 
-    foreach($headers as $header) {
+    foreach ($headers as $header) {
         $this->headers->addHeader($header);
         $expect[$header->getName()] ??= [];
         $expect[$header->getName()][] = $header->getValue();

@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace PsrMock\Psr7;
 
 use InvalidArgumentException;
+use Override;
 use Psr\Http\Message\{RequestInterface, StreamInterface, UriInterface};
 use PsrMock\Psr7\Collections\Headers;
+
 use PsrMock\Psr7\Contracts\RequestContract;
 
 use function is_string;
@@ -29,16 +31,19 @@ final class Request extends Message implements RequestContract, RequestInterface
         parent::__construct($this->protocolVersion, $this->headers, $this->stream);
     }
 
+    #[Override]
     public function getMethod(): string
     {
         return $this->method;
     }
 
+    #[Override]
     public function getRequestTarget(): string
     {
         return $this->requestTarget;
     }
 
+    #[Override]
     public function getUri(): UriInterface
     {
         // @codeCoverageIgnoreStart
@@ -50,29 +55,32 @@ final class Request extends Message implements RequestContract, RequestInterface
         return $this->uri;
     }
 
+    #[Override]
     public function withMethod($method): static
     {
-        $clone         = clone $this;
+        $clone = clone $this;
         $clone->method = $method;
 
         return $clone;
     }
 
+    #[Override]
     public function withRequestTarget(mixed $requestTarget): static
     {
         if (! is_string($requestTarget)) {
             throw new InvalidArgumentException('Request target must be a string');
         }
 
-        $clone                = clone $this;
+        $clone = clone $this;
         $clone->requestTarget = $requestTarget;
 
         return $clone;
     }
 
+    #[Override]
     public function withUri(UriInterface $uri, $preserveHost = false): static
     {
-        $clone      = clone $this;
+        $clone = clone $this;
         $clone->uri = $uri;
 
         return $clone;

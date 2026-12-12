@@ -16,11 +16,6 @@ final class Headers
      */
     private array $headers = [];
 
-    private function normalizeHeaderName(string $name): string
-    {
-        return strtolower(trim($name));
-    }
-
     public function add(string $name, string $value): void
     {
         $normalized = $this->normalizeHeaderName($name);
@@ -44,7 +39,7 @@ final class Headers
 
         foreach (array_keys($this->headers) as $header) {
             $normalized = $this->normalizeHeaderName($header);
-            $results    = $this->headers[$normalized];
+            $results = $this->headers[$normalized];
 
             foreach ($results as $result) {
                 /** @var Header $result */
@@ -62,8 +57,8 @@ final class Headers
      */
     public function get(string $name): array
     {
-        $name     = $this->normalizeHeaderName($name);
-        $header   = $this->headers[$name] ?? [];
+        $name = $this->normalizeHeaderName($name);
+        $header = $this->headers[$name] ?? [];
         $response = [];
 
         foreach ($header as $value) {
@@ -83,8 +78,8 @@ final class Headers
      */
     public function getHeader(string $name): array
     {
-        $name     = $this->normalizeHeaderName($name);
-        $headers  = $this->headers[$name] ?? [];
+        $name = $this->normalizeHeaderName($name);
+        $headers = $this->headers[$name] ?? [];
         $response = [];
 
         foreach ($headers as $header) {
@@ -116,13 +111,18 @@ final class Headers
 
     public function set(string $name, string $value): void
     {
-        $normalized                 = $this->normalizeHeaderName($name);
+        $normalized = $this->normalizeHeaderName($name);
         $this->headers[$normalized] = [new Header($name, $value)];
     }
 
     public function setHeader(Header $header): void
     {
-        $normalized                 = $this->normalizeHeaderName($header->getName());
+        $normalized = $this->normalizeHeaderName($header->getName());
         $this->headers[$normalized] = [$header];
+    }
+
+    private function normalizeHeaderName(string $name): string
+    {
+        return strtolower(trim($name));
     }
 }
