@@ -6,10 +6,11 @@ namespace PsrMock\Psr7;
 
 use Override;
 use Psr\Http\Message\{RequestInterface, StreamInterface, UriInterface};
+use PsrComponents\Http\Message\Request as Inner;
 use PsrMock\Psr7\Collections\Headers;
-
 use PsrMock\Psr7\Contracts\RequestContract;
 
+use function assert;
 use function is_string;
 
 /**
@@ -17,23 +18,40 @@ use function is_string;
  */
 final class Request extends Message implements RequestContract, RequestInterface
 {
-    public string $requestTarget = '';
+    private ?string $target = null;
+
+    private UriInterface $uri;
+
+    public string $requestTarget {
+        get => $this->target ?? '';
+        set {
+            if ('' === $value) {
+                $this->target = null;
+
+                return;
+            }
+
+            $this->inner = $this->request()->withRequestTarget($value);
+            $this->target = $value;
+        }
+    }
 
     public function __construct(
-        private string $method = 'GET',
-        private UriInterface | string $uri = '',
-        private string $protocolVersion = '1.1',
-        private ?Headers $headers = null,
-        private ?StreamInterface $stream = null,
+        string $method = 'GET',
+        UriInterface | string $uri = '',
+        string $protocolVersion = '1.1',
+        ?Headers $headers = null,
+        ?StreamInterface $stream = null,
     ) {
-        $this->uri = is_string($this->uri) ? new Uri($this->uri) : $this->uri;
-        parent::__construct($this->protocolVersion, $this->headers, $this->stream);
+        $this->uri = is_string($uri) ? new Uri($uri) : $uri;
+        $this->inner = new Inner($method, $this->uri);
+        parent::__construct($protocolVersion, $headers, $stream);
     }
 
     #[Override]
     public function getMethod(): string
     {
-        return $this->method;
+        return $this->request()->getMethod();
     }
 
     #[Override]
@@ -45,12 +63,6 @@ final class Request extends Message implements RequestContract, RequestInterface
     #[Override]
     public function getUri(): UriInterface
     {
-        // @codeCoverageIgnoreStart
-        if (is_string($this->uri)) {
-            $this->uri = new Uri($this->uri);
-        }
-        // @codeCoverageIgnoreEnd
-
         return $this->uri;
     }
 
@@ -58,7 +70,7 @@ final class Request extends Message implements RequestContract, RequestInterface
     public function withMethod(string $method): static
     {
         $clone = clone $this;
-        $clone->method = $method;
+        $clone->inner = $this->request()->withMethod($method);
 
         return $clone;
     }
@@ -77,7 +89,16 @@ final class Request extends Message implements RequestContract, RequestInterface
     {
         $clone = clone $this;
         $clone->uri = $uri;
+        $clone->inner = $this->request()->withUri($uri, $this->hasHeader('Host'));
 
         return $clone;
+    }
+
+    private function request(): Inner
+    {
+        $inner = $this->inner;
+        assert($inner instanceof Inner);
+
+        return $inner;
     }
 }

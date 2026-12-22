@@ -6,358 +6,145 @@ namespace PsrMock\Psr7;
 
 use const SEEK_SET;
 
-use InvalidArgumentException;
 use Override;
 use Psr\Http\Message\StreamInterface;
+use PsrComponents\Http\Message\Stream as Inner;
 use PsrMock\Psr7\Contracts\StreamContract;
-use RuntimeException;
-
 use Stringable;
 
-use function array_key_exists;
-use function fclose;
-use function feof;
-use function fread;
-use function fseek;
 use function fstat;
-use function ftell;
-use function fwrite;
 use function is_array;
 use function is_resource;
-use function is_string;
 use function pclose;
-use function rewind;
-use function stream_get_contents;
-use function stream_get_meta_data;
 
 /**
  * @psalm-api
  */
-final class Stream implements StreamContract, StreamInterface, Stringable
+final readonly class Stream implements StreamContract, StreamInterface, Stringable
 {
-    private ?bool $isPipe = null;
+    private Inner $inner;
+
+    private bool $isPipe;
 
     /**
-     * @var null|array<mixed>
-     */
-    private ?array $meta = null;
-
-    private ?bool $readable = null;
-
-    private ?bool $seekable = null;
-
-    private ?int $size = null;
-
-    private ?bool $writable = null;
-
-    /**
-     * @param null|resource|string $stream A PHP resource handle.
-     *
-     * @throws InvalidArgumentException If argument is not a resource.
+     * @param null|resource|string $stream A PHP resource handle or the body as a string.
      */
     public function __construct(
-        private mixed $stream = null,
+        mixed $stream = null,
     ) {
-        $resource = is_resource($stream) ? $stream : fopen('php://temp', 'r+wb');
+        $isPipe = false;
 
-        // @codeCoverageIgnoreStart
-        if (false === $resource) {
-            throw new InvalidArgumentException('Invalid resource provided; must be a stream resource');
-        }
-        // @codeCoverageIgnoreEnd
-
-        $this->attach($resource);
-
-        if (! is_string($stream) && ! is_resource($stream)) {
-            $stream = '';
+        if (is_resource($stream)) {
+            $stats = fstat($stream);
+            $isPipe = is_array($stats) && ($stats['mode'] & 0o010000) !== 0;
         }
 
-        if (is_string($stream)) {
-            $this->write($stream);
-            $this->rewind();
-        }
+        $this->isPipe = $isPipe;
+        $this->inner = new Inner($stream ?? '');
     }
 
     #[Override]
     public function __toString(): string
     {
-        // @codeCoverageIgnoreStart
-        if (! is_resource($this->stream)) {
-            return '';
-        }
-        // @codeCoverageIgnoreEnd
-
-        if ($this->isSeekable()) {
-            $this->rewind();
-        }
-
-        return $this->getContents();
+        return (string) $this->inner;
     }
 
-    /**
-     * @codeCoverageIgnore
-     */
     #[Override]
     public function close(): void
     {
-        if (! is_resource($this->stream)) {
+        if (! $this->isPipe) {
+            $this->inner->close();
+
             return;
         }
 
-        if ($this->isPipe()) {
-            pclose($this->stream);
-        } else {
-            fclose($this->stream);
-        }
+        $resource = $this->inner->detach();
 
-        $this->detach();
+        if (is_resource($resource)) {
+            pclose($resource);
+        }
     }
 
-    /**
-     * @codeCoverageIgnore
-     */
     #[Override]
     public function detach(): mixed
     {
-        $oldResource = $this->stream;
-
-        $this->stream = null;
-        $this->meta = null;
-        $this->readable = null;
-        $this->writable = null;
-        $this->seekable = null;
-        $this->size = null;
-        $this->isPipe = null;
-
-        if (! is_resource($oldResource)) {
-            return null;
-        }
-
-        return $oldResource;
+        return $this->inner->detach();
     }
 
     #[Override]
     public function eof(): bool
     {
-        return ! is_resource($this->stream) || feof($this->stream);
+        return $this->inner->eof();
     }
 
     #[Override]
     public function getContents(): string
     {
-        $contents = false;
-
-        if (is_resource($this->stream)) {
-            $contents = stream_get_contents($this->stream);
-        }
-
-        if (is_string($contents)) {
-            return $contents;
-        }
-
-        throw new RuntimeException('Could not get contents of stream.');
+        return $this->inner->getContents();
     }
 
     #[Override]
     public function getMetadata(?string $key = null): mixed
     {
-        // @codeCoverageIgnoreStart
-        if (! is_resource($this->stream)) {
-            return null;
-        }
-        // @codeCoverageIgnoreEnd
-
-        $this->meta = stream_get_meta_data($this->stream);
-
-        if (null === $key) {
-            return $this->meta;
-        }
-
-        if (array_key_exists($key, $this->meta)) {
-            return $this->meta[$key];
-        }
-
-        return null;
+        return $this->inner->getMetadata($key);
     }
 
     #[Override]
     public function getSize(): ?int
     {
-        if (is_resource($this->stream) && null === $this->size) {
-            $stats = fstat($this->stream);
-
-            if (is_array($stats)) {
-                $this->size = $this->isPipe() ? null : $stats['size'];
-            }
-        }
-
-        return $this->size;
+        return $this->inner->getSize();
     }
 
     public function isPipe(): bool
     {
-        if (null === $this->isPipe) {
-            $this->isPipe = false;
-
-            if (is_resource($this->stream)) {
-                $stats = fstat($this->stream);
-
-                if (is_array($stats)) {
-                    $this->isPipe = ($stats['mode'] & 0o010000) !== 0;
-                }
-            }
-        }
-
         return $this->isPipe;
     }
 
     #[Override]
     public function isReadable(): bool
     {
-        // @codeCoverageIgnoreStart
-        if (null !== $this->readable) {
-            return $this->readable;
-        }
-        // @codeCoverageIgnoreEnd
-
-        $this->readable = false;
-
-        if (is_resource($this->stream)) {
-            $mode = $this->getMetadata('mode');
-
-            if (is_string($mode) && (str_contains($mode, 'r') || str_contains($mode, '+'))) {
-                $this->readable = true;
-            }
-        }
-
-        return $this->readable;
+        return $this->inner->isReadable();
     }
 
     #[Override]
     public function isSeekable(): bool
     {
-        if (null === $this->seekable) {
-            $this->seekable = false;
-
-            if (is_resource($this->stream)) {
-                $this->seekable = ! $this->isPipe() && null !== $this->getMetadata('seekable');
-            }
-        }
-
-        return $this->seekable;
+        return $this->inner->isSeekable();
     }
 
     #[Override]
     public function isWritable(): bool
     {
-        if (null === $this->writable) {
-            $this->writable = false;
-
-            if (is_resource($this->stream)) {
-                $mode = $this->getMetadata('mode');
-
-                if (! is_string($mode) || ! str_contains($mode, 'w') && ! str_contains($mode, '+')) {
-                    return $this->writable;
-                }
-
-                return $this->writable = true;
-            }
-        }
-
-        // @codeCoverageIgnoreStart
-        return $this->writable;
-        // @codeCoverageIgnoreEnd
+        return $this->inner->isWritable();
     }
 
     #[Override]
     public function read(int $length): string
     {
-        $data = false;
-
-        if (is_resource($this->stream) && $this->isReadable() && $length >= 0) {
-            $data = 0 === $length ? '' : fread($this->stream, $length);
-        }
-
-        if (is_string($data)) {
-            return $data;
-        }
-
-        throw new RuntimeException('Could not read from stream.');
+        return $this->inner->read($length);
     }
 
     #[Override]
     public function rewind(): void
     {
-        if (! is_resource($this->stream) || ! $this->isSeekable() || ! rewind($this->stream)) {
-            throw new RuntimeException('Could not rewind stream.');
-        }
+        $this->inner->rewind();
     }
 
     #[Override]
     public function seek(int $offset, int $whence = SEEK_SET): void
     {
-        if (! is_resource($this->stream) || ! $this->isSeekable() || -1 === fseek($this->stream, $offset, $whence)) {
-            throw new RuntimeException('Could not seek in stream.');
-        }
+        $this->inner->seek($offset, $whence);
     }
 
     #[Override]
     public function tell(): int
     {
-        $position = false;
-
-        if (is_resource($this->stream)) {
-            $position = ftell($this->stream);
-        }
-
-        // @codeCoverageIgnoreStart
-        if (false === $position || $this->isPipe()) {
-            throw new RuntimeException('Could not get the position of the pointer in stream.');
-        }
-        // @codeCoverageIgnoreEnd
-
-        return $position;
+        return $this->inner->tell();
     }
 
     #[Override]
     public function write(string $string): int
     {
-        $written = false;
-
-        if (is_resource($this->stream) && $this->isWritable()) {
-            $written = fwrite($this->stream, $string);
-        }
-
-        if (false !== $written) {
-            $this->size = null;
-
-            return $written;
-        }
-
-        throw new RuntimeException('Could not write to stream.');
-    }
-
-    /**
-     * Attach new resource to this object.
-     *
-     * @internal This method is not part of the PSR-7 standard.
-     *
-     * @param resource $stream A PHP resource handle.
-     *
-     * @throws InvalidArgumentException If argument is not a valid PHP resource.
-     */
-    private function attach(mixed $stream): void
-    {
-        // @codeCoverageIgnoreStart
-        if (! is_resource($stream)) {
-            throw new InvalidArgumentException(__METHOD__ . ' argument must be a valid PHP resource');
-        }
-
-        if (is_resource($this->stream)) {
-            $this->detach();
-        }
-        // @codeCoverageIgnoreEnd
-
-        $this->stream = $stream;
+        return $this->inner->write($string);
     }
 }
