@@ -6,6 +6,7 @@ namespace PsrMock\Psr7;
 
 use Override;
 use Psr\Http\Message\{MessageInterface, StreamInterface};
+use PsrComponents\Http\Message\Response as Carrier;
 use PsrMock\Psr7\Collections\Headers;
 use PsrMock\Psr7\Contracts\MessageContract;
 
@@ -20,14 +21,15 @@ abstract class Message implements MessageContract, MessageInterface
 
     protected MessageInterface $inner;
 
-    /**
-     * @psalm-suppress UninitializedProperty, PossiblyNullReference
-     */
     public function __construct(
         string $protocolVersion = '1.1',
         ?Headers $headers = null,
         ?StreamInterface $stream = null,
     ) {
+        if (! isset($this->inner)) {
+            $this->inner = new Carrier();
+        }
+
         $this->inner = $this->inner->withProtocolVersion($protocolVersion);
 
         if ($headers instanceof Headers) {

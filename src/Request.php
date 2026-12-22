@@ -25,6 +25,12 @@ final class Request extends Message implements RequestContract, RequestInterface
     public string $requestTarget {
         get => $this->target ?? '';
         set {
+            if ('' === $value) {
+                $this->target = null;
+
+                return;
+            }
+
             $this->inner = $this->request()->withRequestTarget($value);
             $this->target = $value;
         }
