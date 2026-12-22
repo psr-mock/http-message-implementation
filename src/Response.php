@@ -6,22 +6,29 @@ namespace PsrMock\Psr7;
 
 use Override;
 use Psr\Http\Message\{ResponseInterface, StreamInterface};
+use PsrComponents\Http\Message\Response as Inner;
 use PsrMock\Psr7\Collections\Headers;
 use PsrMock\Psr7\Contracts\ResponseContract;
+
+use function assert;
 
 /**
  * @psalm-api
  */
 final class Response extends Message implements ResponseContract, ResponseInterface
 {
+    private string $reasonPhrase;
+
     public function __construct(
-        private int $statusCode = 200,
-        private string $reasonPhrase = '',
-        private string $protocolVersion = '1.1',
-        private ?Headers $headers = null,
-        private ?StreamInterface $stream = null,
+        int $statusCode = 200,
+        string $reasonPhrase = '',
+        string $protocolVersion = '1.1',
+        ?Headers $headers = null,
+        ?StreamInterface $stream = null,
     ) {
-        parent::__construct($this->protocolVersion, $this->headers, $this->stream);
+        $this->inner = new Inner($statusCode, reason: $reasonPhrase);
+        $this->reasonPhrase = $reasonPhrase;
+        parent::__construct($protocolVersion, $headers, $stream);
     }
 
     #[Override]
@@ -33,16 +40,24 @@ final class Response extends Message implements ResponseContract, ResponseInterf
     #[Override]
     public function getStatusCode(): int
     {
-        return $this->statusCode;
+        return $this->response()->getStatusCode();
     }
 
     #[Override]
     public function withStatus(int $code, string $reasonPhrase = ''): ResponseInterface
     {
         $clone = clone $this;
-        $clone->statusCode = $code;
+        $clone->inner = $this->response()->withStatus($code, $reasonPhrase);
         $clone->reasonPhrase = $reasonPhrase;
 
         return $clone;
+    }
+
+    private function response(): Inner
+    {
+        $inner = $this->inner;
+        assert($inner instanceof Inner);
+
+        return $inner;
     }
 }
