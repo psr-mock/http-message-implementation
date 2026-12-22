@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+### Changed
+
+-   The minimum PHP version is 8.5 and the oldest supported `psr/http-message` release is 2.0. Composer keeps projects on older PHP versions on 1.1.
+-   The classes are now wrappers around [psr-components/http-message](https://github.com/psr-components/http-message), which does the work. Their names, methods, constructor parameters and public properties are unchanged. New code should use psr-components directly; this package remains as a transition layer.
+-   Invalid status codes, methods, header names and values, request targets and protocol versions throw psr-components' `InvalidArgumentException` subclasses instead of being accepted.
+-   `Uri` lowercases the scheme and host and percent-encodes user info, as PSR-7 requires. Header names that differ only in case share one entry, under the first spelling used.
+-   A `UriInterface` given to `Request` must answer `getHost()`; a mock that stubs only `__toString()` now fails.
+
+### Fixed
+
+-   A copy returned by `withHeader()`, `withAddedHeader()`, `withHeaders()` or `withoutHeader()` no longer changes the headers of the message it was made from.
+
 ## [1.1.0] - 2026-12-12
 
 ### Added
